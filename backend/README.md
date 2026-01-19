@@ -1,5 +1,9 @@
 ## Alinea Backend
 
+create .env
+
+MONGO_URI - ref [Mongo Atlas Getting Started](https://www.mongodb.com/docs/atlas/getting-started/)
+
 ### Installation Steps
 ```
 # 0. 
