@@ -14,5 +14,5 @@
 
 
 ## Setup Steps 
-1. [Backend](https://github.com/J0SAL/Alinea/backend/README.md)
-1. [Frontend](https://github.com/J0SAL/Alinea/frontend/README.md)
+1. [Backend](https://github.com/J0SAL/Alinea/blob/main/backend/README.md)
+1. [Frontend](https://github.com/J0SAL/Alinea/blob/main/frontend/README.md)

@@ -1,3 +1,7 @@
 Flask
 request
 flask_cors
+pymongo
+python-dotenv
+Flask-PyMongo
+pymongo[srv]==3.12
