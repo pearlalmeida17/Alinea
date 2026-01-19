@@ -10,3 +10,9 @@
 - **Hashtag & SEO Optimization:** Suggests hashtags, keywords, and meta tags to increase visibility.
 - **Brand Voice Customization:** Learns and adapts to each client’s tone, writing style, and brand guidelines.
 - **Analytics Dashboard:** Tracks engagement and performance of AI-generated content.
+
+
+
+## Setup Steps 
+1. [Backend](https://github.com/J0SAL/Alinea/backend/README.md)
+1. [Frontend](https://github.com/J0SAL/Alinea/frontend/README.md)
