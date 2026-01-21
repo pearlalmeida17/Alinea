@@ -1,5 +1,5 @@
 Flask
-request
+requests
 flask_cors
 pymongo
 python-dotenv
