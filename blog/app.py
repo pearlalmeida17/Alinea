@@ -45,8 +45,8 @@ def get_Youtube_transcript(video_id):
     
     
 # Test (remove later)
-#video_id = "dQw4w9WgXcQ"
-#print(get_Youtube_transcript(video_id))
+video_id = "5cysPPnZEhM"
+print(get_Youtube_transcript(video_id))
 
 
 
@@ -72,15 +72,13 @@ def blog_generator(full_text : list)-> list:
 
 
     response = model.generate_content(prompt)
+    print(f"AI Blog: {jsonify({response})}")
     
     return jsonify({
         "video_id" : video_id,
         "blog_content": response
     })
     
-
-
-
 
 if __name__ == "__main__":
     app.run(debug=True)
