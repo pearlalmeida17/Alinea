@@ -35,8 +35,9 @@ def get_Youtube_transcript(video_id):
     transcript_list = []
 
     try:
-        transcript_list = YouTubeTranscriptApi.get_transcript(video_id)
-        full_text = ' '.join(entry['text'] for entry in transcript_list)
+        # Instantiate the API
+        transcript_list = YouTubeTranscriptApi().fetch(video_id)        
+        full_text = ' '.join(entry.text for entry in transcript_list)
         return full_text
 
     except Exception as e:
