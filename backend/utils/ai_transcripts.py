@@ -1,22 +1,7 @@
-from flask import Flask
+import re
 from youtube_transcript_api import YouTubeTranscriptApi
-import google.generativeai as genai
-from dotenv import load_dotenv 
-import os, re
-
-app = Flask(__name__)
-
-#loading environment variables from .env 
-load_dotenv()
-
-#configure API key
-genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
-
-#creating a gemini model insatnce 
-model = genai.GenerativeModel('gemini-pro')
 
 def extract_video_id(url : str):
-    
     yt_id_re = re.compile(r'^(https?:\/\/)? (www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)(?P<id>[\w-]{11}$)')
     if re.match(yt_id_re,url):
         print ("Youtube URL is valid!")
@@ -30,8 +15,14 @@ def extract_video_id(url : str):
     else:
         print("Invlaid Youtube URL!")
 
-def get_Youtube_transcript(video_id):
-
+def get_Youtube_transcript(video_url):
+    print("\n\n" + "*"*10)
+    print(f"video_url {video_url}")
+    print("\n\n" + "*"*10)
+    video_id = extract_video_id(video_url)
+    print("\n\n" + "*"*10)
+    print(f"video id {video_id}")
+    print("\n\n" + "*"*10)
     transcript_list = []
 
     try:
@@ -42,14 +33,6 @@ def get_Youtube_transcript(video_id):
 
     except Exception as e:
         raise Exception(f"Failed to get Transcript: {str(e)}")
-    
-    
-# Test (remove later)
-video_id = "dQw4w9WgXcQ"
-print(get_Youtube_transcript(video_id))
-
-if __name__ == "__main__":
-    app.run(debug=True)
 
 
 

@@ -5,3 +5,5 @@ pymongo
 python-dotenv
 Flask-PyMongo
 pymongo[srv]==3.12
+youtube-transcript-api
+google-generativeai

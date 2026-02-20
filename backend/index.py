@@ -7,6 +7,10 @@ from pymongo.server_api import ServerApi
 from dotenv import load_dotenv
 load_dotenv()
 
+from utils.ai_transcripts import get_Youtube_transcript
+
+
+
 app = Flask(__name__)
 CORS(app)
 
@@ -44,6 +48,16 @@ def post_data():
     request_data["_id"] = str(result.inserted_id)
     return {"data": request_data, "message": "User created successfully"}, 201
 
-if __name__ == "__main__":
 
+@app.route("/transcripts", methods=["POST"])
+def generate_transcript():
+    request_data = request.get_json()
+    video_url = request_data['video_url']
+    transcripts = get_Youtube_transcript(video_url)
+
+    return {
+        "data": transcripts
+    }, 201
+
+if __name__ == "__main__":
     app.run(debug=True, port=5000)
