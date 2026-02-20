@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request, jsonify
 from youtube_transcript_api import YouTubeTranscriptApi
 import google.generativeai as genai
 from dotenv import load_dotenv 
@@ -44,11 +44,44 @@ def get_Youtube_transcript(video_id):
     
     
 # Test (remove later)
-video_id = "dQw4w9WgXcQ"
-print(get_Youtube_transcript(video_id))
+#video_id = "dQw4w9WgXcQ"
+#print(get_Youtube_transcript(video_id))
+
+
+
+def blog_generator(full_text : list)-> list:
+    #function takes the transcript text as input
+    
+    data = request.json
+    video_url = data.get('url')
+
+    video_id = extract_video_id(video_url)
+    if not video_id:
+        return jsonify({"Error" : "Invalid Youtube URL"}), 400
+    
+    transcript_text = get_Youtube_transcript(video_id)
+
+    prompt = f"""
+    You are a professional technical blogger. I will provide you Youtube transcript. Your task is to write a comprehensive, 
+    engaging and SEO - friendly blog post based on this content. Use markdown for formatting (H1, H2, bullet points).
+
+    Trnscript:
+    {transcript_text}
+    """
+
+
+    response = model.generate_content(prompt)
+    
+    return jsonify({
+        "video_id" : video_id,
+        "blog_content": response
+    })
+    
+
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)
-
 
 
