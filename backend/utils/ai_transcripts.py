@@ -2,7 +2,7 @@ import re
 from youtube_transcript_api import YouTubeTranscriptApi
 
 def extract_video_id(url : str):
-    yt_id_re = re.compile(r'^(https?:\/\/)? (www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)(?P<id>[\w-]{11}$)')
+    yt_id_re = re.compile(r'^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/)(?P<id>[\w-]{11})(?:[?&].*)?$')
     if re.match(yt_id_re,url):
         print ("Youtube URL is valid!")
 
