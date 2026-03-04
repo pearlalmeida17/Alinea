@@ -12,7 +12,9 @@ def extract_video_id(url : str):
         return m.group("id")
 
     else:
+        
         print("Invlaid Youtube URL!")
+        return -1
 
 def get_Youtube_transcript(video_url):
     video_id = extract_video_id(video_url)
