@@ -1,52 +1,37 @@
-import { useEffect, useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
-import { useData } from './context/DataContext'
-import { useAuth } from './context/AuthContext'
+import {BrowserRouter ,Routes,Route, Navigate} from "react-router-dom"
+import SignUp from "./pages/Signup";
+import Login from "./pages/Login";
+import { AuthProvider } from "./context/AuthContext";
+import Dashboard from "./pages/Dashboard";
+import BlogViewer from "./pages/BlogViewer";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Home from "./pages/Home";
 
 
 function App() {
-  const { data, getData, postData } = useData();
-  const { user, login, logout } = useAuth();
-
-  useEffect(() => {
-    console.log("Current user:", user);
-    console.log("Current data:", data);
-  }, [user, data]);
-
-  const handleLogin = () => {
-    login({ name: 'John Doe', email: 'john.doe@example.com' });
-  }
-
-  const handleData = () => {
-    getData();
-  }
   return (
-    <>
-      <div>
-        {user ? (
-          <>
-            <p>Welcome, {user.name}!</p>
-            <button onClick={logout}>Logout</button>
-          </>
-        ) : (
-          <div>Hello, Guest! Please log in.</div>
-        )}
-      </div>
-      <div>
-        <button onClick={handleLogin}>Login</button>
-      </div>
-      
-      <hr/>
-
-      <div>
-        <pre>{JSON.stringify(data, null, 2)}</pre>
-        <button onClick={handleData}>Get Data</button>
-      </div>
-
-    </>
-  )
+   <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+            <Route path="/" element={<Home />}/>
+            <Route path="/login" element={<Login />}/>
+            <Route path="/signup" element={<SignUp/>}/>
+            <Route path="/dashboard" element={
+              <ProtectedRoute>
+                <Dashboard/>
+                
+              </ProtectedRoute>
+            }/>
+            <Route path="/blogs" element={
+              <ProtectedRoute>
+                <BlogViewer/>
+                
+              </ProtectedRoute>
+            }/>
+        </Routes>
+      </BrowserRouter>
+   </AuthProvider>
+  );
 }
 
-export default App
+export default App;

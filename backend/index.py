@@ -1,31 +1,23 @@
 import os
-from utils.db import get_blogs_collection
-from datetime import datetime, timezone
+from utils.db import get_blogs_collection, get_user_collection
+from datetime import datetime, timezone, timedelta
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-from pymongo.mongo_client import MongoClient
-from pymongo.server_api import ServerApi
-
-from dotenv import load_dotenv
-load_dotenv()
-
+from bson import ObjectId
 from utils.ai_transcripts import get_Youtube_transcript, extract_video_id
 from utils.blogs import blog_generator
+from dotenv import load_dotenv
+from utils.auth import token_required
+import traceback
+import bcrypt
+import jwt
+
+load_dotenv()
 
 app = Flask(__name__)
+app. secret_key = os.getenv("SECRET_KEY")
 CORS(app)
 
-MONGO_URI = os.getenv("MONGO_URI")
-client = MongoClient(MONGO_URI, server_api=ServerApi('1'), tlsAllowInvalidCertificates=True)
-try:
-    client.admin.command('ping')
-    print("Pinged your deployment. You successfully connected to MongoDB!")
-except Exception as e:
-    print(f"Error connecting to MongoDB: {e}")
-
-# Define a collection
-db = client.get_database("AlineaDB")
-Users = db.get_collection("Users")
 
 @app.route("/", methods=["GET"])
 def home():
@@ -36,19 +28,103 @@ def home():
 def get_data():
     # Convert cursor to list and stringify the _id for each user
     users_list = []
-    for user in Users.find():
+    users_collection = get_user_collection()
+    for user in users_collection.find():
         user["_id"] = str(user["_id"])  # Convert ObjectId to string
         users_list.append(user)
     
     return {"data": users_list}, 200
 
-@app.route("/user", methods=["POST"])
-def post_data():
-    request_data = request.get_json()
-    result = Users.insert_one(request_data)
-    request_data["_id"] = str(result.inserted_id)
-    return {"data": request_data, "message": "User created successfully"}, 201
+@app.route("/signup", methods=["POST"])
+def signup():
+    user_data = request.get_json(silent=True) or {}
 
+    try:
+
+        user_name = user_data.get("user_name")
+        password = user_data.get("password")
+        confirm_password = user_data.get("confirm_password")
+
+        if not user_name or not password or not confirm_password:
+            return jsonify({"success": False, "error":"Incomplete data fields!"}), 400
+        
+        if password != confirm_password:
+            return jsonify({"success":False, "error":"confirm passwod field doesn't match!"}), 400
+        
+
+        user_collection = get_user_collection()
+
+        if user_collection.find_one({"user_name":user_name}):
+            return jsonify({"success": False, "error":"user already exists! try sigining up!"}), 409
+        
+      
+
+        hashed = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
+
+        user_document = {
+            "user_name":user_name,
+            "password":hashed,
+            "auth_provider":"local",
+            "created_at":datetime.now(timezone.utc)
+            }
+
+        result = user_collection.insert_one(user_document)
+
+        return jsonify({
+            "user_id": str(result.inserted_id),
+         "message": "User created successfully"}) , 201
+
+    except Exception as e:
+        return jsonify({
+            "success":False,
+            "error":str(e)
+        })
+        
+@app.route("/login", methods=["POST"])
+def login():
+    request_data = request.get_json()
+    try:
+        user_name = request_data["user_name"]
+        password = request_data["password"]
+
+        if not user_name :
+            return jsonify({"success": False, "error": "user name is required"})
+        
+        if not password :
+            return jsonify({"success": False, "error": "password is required"})
+        
+        users = get_user_collection()
+
+        user = users.find_one({"user_name": user_name})
+
+        if not user:
+            return jsonify({"success":False,"error":"user not found"})
+
+        password_correct = bcrypt.checkpw(password.encode("utf-8"), user["password"])
+
+        if not password_correct:
+            return jsonify({"Success": False, "error": "incorrect password"})
+
+        payload = {
+            "user_id": str(user["_id"]),
+            "user_name" : user["user_name"],
+            "exp": datetime.now(timezone.utc) + timedelta(days=7)
+        }
+
+        token = jwt.encode(payload, os.getenv("SECRET_KEY"), algorithm="HS256")
+
+        return jsonify({
+            "success":True,
+            "message":"logged in",
+            "token": token,
+            "user_name": user.get("user_name"),
+            
+
+        }), 200
+        
+    except Exception as e:
+        return jsonify({"success":False, "error": str(e)})
+    
 
 @app.route("/transcript", methods=["POST"])
 def generate_transcript():
@@ -60,13 +136,29 @@ def generate_transcript():
         "data": transcripts
     }, 201
 
-@app.route("/blogs", methods = ["POST"])
+@app.route("/blogs", methods = ["POST", "GET"])
+@token_required
 def generate_blogs():
+
+    if request.method == "GET":
+        try:
+            user_id = request.user_id
+            blogs_collection = get_blogs_collection()
+            blogs = list(blogs_collection.find({"userID": user_id}))
+            for blog in blogs:
+                blog["_id"] = str(blog["_id"])
+                if "created_at" in blog:
+                    blog["created_at"] = blog["created_at"].isoformat()
+            return jsonify({"success": True, "blogs": blogs}), 200
+        except Exception as e:
+            return jsonify({"success": False, "error": str(e)}), 500
+        
     data = request.get_json(silent=True) or {}
     
-    
-
     try:
+        user_id = request.user_id
+
+        user_object_id = ObjectId(user_id)
     
         video_url = str(data.get("video_url"))
         num_posts = int (data.get("num_posts",1)) #default 1
@@ -93,6 +185,7 @@ def generate_blogs():
             
 
             blog_documemt = {
+                "userID": str(user_object_id),
                 "video_id": video_id,
                 "video_url":video_url,
                 "blog_number": i + 1,
@@ -129,6 +222,7 @@ def generate_blogs():
         }), 201
     
     except Exception as e:
+        traceback.print_exc()
         return jsonify({
             "success": False,
             "error": str(e)
