@@ -38,6 +38,32 @@ const styles = {
   switchText: { textAlign: "center", color: "#6b7280", fontSize: 14, marginBottom: 12 },
   link: { color: "#7c3aed", cursor: "pointer", fontWeight: 600 },
   backLink: { textAlign: "center", color: "#4b5563", fontSize: 13, cursor: "pointer" },
+
+
+divider: {
+    display: "flex", alignItems: "center", gap: 12, margin: "4px 0 16px",
+  },
+  dividerLine: {
+    flex: 1, height: 1, background: "rgba(255,255,255,0.08)",
+  },
+  dividerText: {
+    color: "#4b5563", fontSize: 13,
+  },
+
+  // ── Google Button ──
+  googleBtn: {
+    width: "100%",
+    display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
+    background: "#1a1a1a",
+    border: "1px solid rgba(255,255,255,0.1)",
+    color: "#fff", fontSize: 15, fontWeight: 600,
+    padding: "14px", borderRadius: 12, cursor: "pointer",
+    marginBottom: 24, transition: "border-color 0.2s",
+  },
+
+  switchText: { textAlign: "center", color: "#6b7280", fontSize: 14, marginBottom: 12 },
+  link: { color: "#7c3aed", cursor: "pointer", fontWeight: 600 },
+  backLink: { textAlign: "center", color: "#4b5563", fontSize: 13, cursor: "pointer" },
 };
 
 export default styles;

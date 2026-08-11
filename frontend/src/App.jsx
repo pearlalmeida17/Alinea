@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard";
 import BlogViewer from "./pages/BlogViewer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
+import AuthCallback from "./pages/AuthCallback";
 
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
                 
               </ProtectedRoute>
             }/>
+            <Route path = "/auth/callback" element={<AuthCallback/>}/>
         </Routes>
       </BrowserRouter>
    </AuthProvider>

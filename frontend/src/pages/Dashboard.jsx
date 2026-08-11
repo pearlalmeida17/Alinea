@@ -4,11 +4,38 @@ import { useAuth } from "../context/AuthContext";
 import axiosClient from "../utils/axios-client";
 import styles from "../styles/dashboardStyles";
 
-const Sidebar = ({ navigate, logout }) => (
+const getInitials = (name) =>{
+  if(!name) return "?";
+  const words = name.trim().split(" ");
+  if (words.length === 1) return words[0][0].toUpperCase();
+  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+}
+
+
+const Sidebar = ({ navigate, logout, user}) => {
+
+  console.log("user from context:", user);
+  
+  const initials = getInitials(user || "");
+  
+  return (
   <div style={styles.sidebar}>
     <div style={styles.sidebarLogo}>
       <div style={styles.logoIcon}>🧠</div>
       <span style={styles.logoText}>Alinea AI</span>
+    </div>
+
+    <div style={styles.userSection}>
+      <div style={styles.avatar}>{initials}</div>
+      <div>
+        <div style={styles.userName}>
+            {user || "User"}
+        </div>
+        <div style={styles.userEmail}>
+          {user?.email || ""}
+        </div>
+      </div>
+
     </div>
     <nav style={styles.sidebarNav}>
       {[
@@ -31,10 +58,13 @@ const Sidebar = ({ navigate, logout }) => (
     </div>
   </div>
 );
+};
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user} = useAuth();
+
+  
 
   const [video_url, setUrl] = useState("");
   const [num_posts, setNo_post] = useState("");
@@ -56,7 +86,7 @@ const Dashboard = () => {
 
   return (
     <div style={styles.page}>
-      <Sidebar navigate={navigate} logout={handleLogout} />
+      <Sidebar navigate={navigate} logout={handleLogout} user={user} />
       <main style={styles.main}>
         <div style={styles.header}>
           <h1 style={styles.pageTitle}>Dashboard</h1>

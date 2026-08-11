@@ -1,7 +1,7 @@
 import os
 from utils.db import get_blogs_collection, get_user_collection
 from datetime import datetime, timezone, timedelta
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, redirect, url_for, session
 from flask_cors import CORS
 from bson import ObjectId
 from utils.ai_transcripts import get_Youtube_transcript, extract_video_id
@@ -11,17 +11,173 @@ from utils.auth import token_required
 import traceback
 import bcrypt
 import jwt
+import httpx
+
 
 load_dotenv()
 
 app = Flask(__name__)
-app. secret_key = os.getenv("SECRET_KEY")
+app.secret_key = os.getenv("SECRET_KEY")
 CORS(app)
 
 
+CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+REDIRECT_URI = "http://localhost:5000/auth/callback"
+
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo"
+
 @app.route("/", methods=["GET"])
 def home():
-    return {"message": "Welcome to Alinea Backend!"}, 200
+    return {"message": "Welcome! GO to /login to authenticate with Google"}, 200
+
+
+@app.route("/login2", methods=["POST"])
+def login2():
+    request_data = request.get_json()
+    try:
+        user_name = request_data["user_name"]
+        password = request_data["password"]
+
+        if not user_name :
+            return jsonify({"success": False, "error": "user name is required"})
+        
+        if not password :
+            return jsonify({"success": False, "error": "password is required"})
+        
+        users = get_user_collection()
+
+        user = users.find_one({"user_name": user_name})
+
+        if not user:
+            return jsonify({"success":False,"error":"user not found"})
+
+        password_correct = bcrypt.checkpw(password.encode("utf-8"), user["password"])
+
+        if not password_correct:
+            return jsonify({"Success": False, "error": "incorrect password"})
+
+        payload = {
+            "user_id": str(user["_id"]),
+            "user_name" : user["user_name"],
+            "exp": datetime.now(timezone.utc) + timedelta(days=7)
+        }
+
+        token = jwt.encode(payload, os.getenv("SECRET_KEY"), algorithm="HS256")
+
+        return jsonify({
+            "success":True,
+            "message":"logged in",
+            "token": token,
+            "user_name": user.get("user_name"),
+            
+
+        }), 200
+        
+    except Exception as e:
+        return jsonify({"success":False, "error": str(e)})
+
+
+@app.route("/login")
+def login():
+    params = {
+        "client_id" : CLIENT_ID,
+        "redirect_uri" : REDIRECT_URI,
+        "response_type" : "code",
+        "scope": "openid email profile https://www.googleapis.com/auth/gmail.readonly",
+        "access_type": "offline",
+        "prompt": "consent",
+    }
+
+    from urllib.parse import urlencode
+    google_login_url = f"{GOOGLE_AUTH_URL}?{urlencode(params)}"
+
+    return redirect(google_login_url)
+
+
+@app.route("/auth/callback")
+def auth_callback():
+    code = request.args.get("code")
+
+    #exchnage code for token
+    token_data = {
+        "code": code,
+        "client_id": CLIENT_ID,
+        "client_secret": CLIENT_SECRET,
+        "redirect_uri":REDIRECT_URI,
+        "grant_type": "authorization_code",
+    }
+
+    
+    token_response =  httpx.post(GOOGLE_TOKEN_URL, data=token_data)
+    token_json = token_response.json()
+
+    access_token = token_json.get("access_token")
+
+    if not access_token:
+        return redirect("http://localhost:5173/login?error=token_failed")
+        
+
+    #fetch user info
+    
+    headers = {"Authorization": f"Bearer {access_token}"}
+    userinfo = httpx.get(GOOGLE_USERINFO_URL, headers=headers).json()
+        
+    email = userinfo.get("email")
+    name = userinfo.get("name")
+    picture = userinfo.get("picture")
+
+    user_collection = get_user_collection()
+    user = user_collection.find_one({"email": email})
+
+
+    if not user:
+        result = user_collection.insert_one({
+            "user_name": name,
+            "email" : email,
+            "picture":picture,
+            "auth_provider": "google",
+            "created_at" : datetime.now(timezone.utc)
+        })
+        user_id = str(result.inserted_id)
+
+    else:
+        user_id = str(user["_id"])
+
+    payload = {
+        "user_id": user_id,
+        "user_name": name,
+        "exp": datetime.now(timezone.utc) + timedelta(days=7)
+    }
+    token = jwt.encode(payload, os.getenv("SECRET_KEY"), algorithm="HS256")
+
+    return redirect(f"http://localhost:5173/auth/callback?token={token}&user_name={name}")
+
+
+    
+
+@app.route("/profile")
+def profile():
+    user = session.get("user")
+    access_token = session.get("access_token")
+
+    if not user:
+        return redirect(url_for("login"))
+    
+    return jsonify({
+        "logged_in_as" : user,
+        "access_token_preview" : access_token[:20] + "..."
+    })
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
+
+
 
 # Define routes
 @app.route("/data", methods=["GET"])
@@ -79,51 +235,7 @@ def signup():
             "success":False,
             "error":str(e)
         })
-        
-@app.route("/login", methods=["POST"])
-def login():
-    request_data = request.get_json()
-    try:
-        user_name = request_data["user_name"]
-        password = request_data["password"]
 
-        if not user_name :
-            return jsonify({"success": False, "error": "user name is required"})
-        
-        if not password :
-            return jsonify({"success": False, "error": "password is required"})
-        
-        users = get_user_collection()
-
-        user = users.find_one({"user_name": user_name})
-
-        if not user:
-            return jsonify({"success":False,"error":"user not found"})
-
-        password_correct = bcrypt.checkpw(password.encode("utf-8"), user["password"])
-
-        if not password_correct:
-            return jsonify({"Success": False, "error": "incorrect password"})
-
-        payload = {
-            "user_id": str(user["_id"]),
-            "user_name" : user["user_name"],
-            "exp": datetime.now(timezone.utc) + timedelta(days=7)
-        }
-
-        token = jwt.encode(payload, os.getenv("SECRET_KEY"), algorithm="HS256")
-
-        return jsonify({
-            "success":True,
-            "message":"logged in",
-            "token": token,
-            "user_name": user.get("user_name"),
-            
-
-        }), 200
-        
-    except Exception as e:
-        return jsonify({"success":False, "error": str(e)})
     
 
 @app.route("/transcript", methods=["POST"])
@@ -229,6 +341,14 @@ def generate_blogs():
         }), 500
             
     
+
+@app.route("/debug")
+def debug():
+    return jsonify({
+        "client_id": os.getenv("GOOGLE_CLIENT_ID"),
+        "secret_loaded": os.getenv("GOOGLE_CLIENT_SECRET") is not None,
+        "secret_key": os.getenv("SECRET_KEY"),
+    })
 
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

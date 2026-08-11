@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
 
     const login = (userData) => {
         axiosClient
-        .post("/login", userData)
+        .post("/login2", userData)
         .then((response) => {
 
             const token = response.data.token
@@ -42,6 +42,13 @@ export const AuthProvider = ({ children }) => {
             console.error("Error logging in:", error);
         });
     };
+    const loginWithGoogle = (token, user_name) => {
+        localStorage.setItem("token", token);
+        localStorage.setItem("user", JSON.stringify(user_name));
+        setToken(token);
+        setUser(user_name);
+
+    };
     
     const logout = () => {
         localStorage.removeItem("token");
@@ -54,7 +61,7 @@ export const AuthProvider = ({ children }) => {
 
     return (
         <AuthContext.Provider
-            value={{ user, token, login, logout }}
+            value={{ user, token, login, logout, loginWithGoogle }}
         >
             {children}
         </AuthContext.Provider>
