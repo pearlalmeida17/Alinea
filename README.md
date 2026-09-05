@@ -88,7 +88,7 @@ Alinea/
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/J0SAL/Alinea.git
+git clone https://github.com/pearlalmeida17/Alinea.git
 cd Alinea
 ```
 
