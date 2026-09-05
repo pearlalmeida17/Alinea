@@ -7,7 +7,7 @@ import BlogViewer from "./pages/BlogViewer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Home from "./pages/Home";
 import AuthCallback from "./pages/AuthCallback";
-
+import Connections from "./pages/Connections";
 
 function App() {
   return (
@@ -29,6 +29,15 @@ function App() {
                 
               </ProtectedRoute>
             }/>
+            <Route path ="/connections" element={
+              <ProtectedRoute>
+                <Connections/>
+              </ProtectedRoute>
+            }
+            
+            />
+
+            
             <Route path = "/auth/callback" element={<AuthCallback/>}/>
         </Routes>
       </BrowserRouter>

@@ -9,6 +9,9 @@ const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  const params = new URLSearchParams(window.location.search);
+  const oauthError = params.get("error");
+
   const handleSubmit = () => {
     login({ user_name: username, password });
     navigate("/dashboard");
@@ -69,7 +72,15 @@ const Login = () => {
             </svg>
             Continue with Google  {/* Change to "Sign up with Google" in Signup.jsx */}
           </button>
-        
+
+          
+            {oauthError && (
+              <p style={{ color: "#f87171", fontSize: 13, textAlign: "center", marginBottom: 12 }}>
+                {oauthError === "state_mismatch" && "Security check failed. Please try logging in again."}
+                {oauthError === "token_failed" && "Google login failed. Please try again."}
+                {oauthError === "oauth_failed" && "Something went wrong. Please try again."}
+              </p>
+            )}
         <p style={styles.switchText}>
           Don't have an account?{" "}
           <span style={styles.link} onClick={() => navigate("/signup")}>Sign up</span>

@@ -41,6 +41,7 @@ const Sidebar = ({ navigate, logout, user}) => {
       {[
         { icon: "📊", label: "Dashboard", path: "/dashboard", active: true },
         { icon: "📝", label: "My Blogs", path: "/blogs" },
+        { icon:"🔗", label: "Connections", path: "/connections" }
       ].map((item) => (
         <div
           key={item.label}
