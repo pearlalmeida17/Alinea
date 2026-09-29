@@ -3,39 +3,72 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import axiosClient from "../utils/axios-client";
 import styles from "../styles/connectionsStyles";
+import AppBackdrop from "../components/Alinea/AppBackdrop";
 
-const Sidebar = ({ navigate, logout }) => (
-    <div style={styles.sidebar}>
-        <div style={styles.sidebarLogo}>
-            <div style={styles.logoIcon}>🧠</div>
-            <span style={styles.logoText}>Alinea AI</span>
+
+const getInitials = (name) => {
+    if (!name) return "?";
+    const words = name.trim().split(" ");
+    if (words.length === 1) return words[0][0].toUpperCase();
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+}
+
+const Sidebar = ({ navigate, logout, user }) => {
+    
+    const initials = getInitials(user || "");
+
+    return (
+        <div className="alinea-sidebar" style={styles.sidebar}>
+            <div className="alinea-sidebar-logo" style={styles.sidebarLogo}
+                onClick={() => navigate("/")}
+                role="button"
+                cursor="pointer">
+                <div className="alinea-logo-icon" style={styles.logoIcon}>🧠</div>
+                <span style={styles.logoText}>Alinea AI</span>
+            </div>
+
+            <div className="alinea-user-section" style={styles.userSection}>
+        <div className="alinea-avatar" style={styles.avatar}>{initials}</div>
+        <div>
+          <div style={styles.userName}>
+            {user || "User"}
+          </div>
+          <div style={styles.userEmail}>
+            {user?.email || ""}
+          </div>
         </div>
-        <nav style={styles.sidebarNav}>
-            {[
-                { icon: "📊", label: "Dashboard", path: "/dashboard" },
-                { icon: "📝", label: "My Blogs", path: "/blogs" },
-                { icon: "🔗", label: "Connections", path: "/connections", active: true },
-            ].map((item) => (
-                <div
-                    key={item.label}
-                    style={item.active ? styles.navItemActive : styles.navItem}
-                    onClick={() => navigate(item.path)}
-                >
-                    <span>{item.icon}</span>
-                    <span>{item.label}</span>
-                </div>
-            ))}
-        </nav>
-        <div style={styles.sidebarLogout} onClick={logout}>
-            <span>↩</span>
-            <span>Logout</span>
+
+      </div>
+
+
+            <nav style={styles.sidebarNav}>
+                {[
+                    { icon: "📊", label: "Dashboard", path: "/dashboard" },
+                    { icon: "📝", label: "My Blogs", path: "/blogs" },
+                    { icon: "🔗", label: "Connections", path: "/connections", active: true },
+                ].map((item) => (
+                    <div
+                        key={item.label}
+                        className={item.active ? "alinea-nav-active" : "alinea-nav-item"}
+                        style={item.active ? styles.navItemActive : styles.navItem}
+                        onClick={() => navigate(item.path)}
+                    >
+                        <span>{item.icon}</span>
+                        <span>{item.label}</span>
+                    </div>
+                ))}
+            </nav>
+            <div className="alinea-logout" style={styles.sidebarLogout} onClick={logout}>
+                <span>↩</span>
+                <span>Logout</span>
+            </div>
         </div>
-    </div>
-);
+    );
+};
 
 const Connections = () => {
     const navigate = useNavigate();
-    const { logout } = useAuth();
+    const { logout, user} = useAuth();
     const handleLogout = () => { logout(); navigate("/login"); };
 
     // Dev.to state
@@ -100,10 +133,11 @@ const Connections = () => {
     };
 
     return (
-        <div style={styles.page}>
-            <Sidebar navigate={navigate} logout={handleLogout} />
-            <main style={styles.main}>
-                <div style={styles.header}>
+        <div className="alinea-app-page" style={styles.page}>
+            <AppBackdrop />
+            <Sidebar navigate={navigate} logout={handleLogout} user={user} />
+            <main className="alinea-workspace" style={styles.main}>
+                <div className="alinea-header" style={styles.header}>
                     <h1 style={styles.pageTitle}>Connections</h1>
                     <p style={styles.pageSub}>Connect your publishing platforms</p>
                 </div>
@@ -111,7 +145,7 @@ const Connections = () => {
                 <div style={styles.platformGrid}>
 
                     {/* Dev.to Card */}
-                    <div style={styles.platformCard}>
+                    <div className="alinea-panel" style={styles.platformCard}>
                         <div style={styles.platformHeader}>
                             <div style={styles.platformIcon}>dev</div>
                             <div style={styles.platformInfo}>
@@ -156,7 +190,7 @@ const Connections = () => {
                     </div>
 
                     {/* LinkedIn Card */}
-                    <div style={styles.platformCard}>
+                    <div className="alinea-panel" style={styles.platformCard}>
                         <div style={styles.platformHeader}>
                             <div style={{ ...styles.platformIcon, background: "#0077b5", fontSize: 18, fontWeight: 700 }}>in</div>
                             <div style={styles.platformInfo}>
@@ -186,27 +220,6 @@ const Connections = () => {
                         )}
                     </div>
 
-                    {/* Coming Soon */}
-                    {[
-                        { icon: "📰", name: "Medium", desc: "Publish to your Medium publication" },
-                        { icon: "𝕏", name: "Twitter / X", desc: "Post blog summaries as threads" },
-                    ].map((platform) => (
-                        <div key={platform.name} style={{ ...styles.platformCard, opacity: 0.5 }}>
-                            <div style={styles.platformHeader}>
-                                <div style={styles.platformIcon}>{platform.icon}</div>
-                                <div style={styles.platformInfo}>
-                                    <p style={styles.platformName}>{platform.name}</p>
-                                    <p style={styles.platformDesc}>{platform.desc}</p>
-                                </div>
-                                <span style={{
-                                    background: "rgba(255,255,255,0.05)",
-                                    border: "1px solid rgba(255,255,255,0.1)",
-                                    color: "#6b7280", padding: "4px 12px",
-                                    borderRadius: 999, fontSize: 12, fontWeight: 600,
-                                }}>Coming Soon</span>
-                            </div>
-                        </div>
-                    ))}
 
                 </div>
             </main>

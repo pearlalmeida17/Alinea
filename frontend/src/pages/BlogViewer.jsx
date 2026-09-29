@@ -3,40 +3,75 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import axiosClient from "../utils/axios-client";
 import styles from "../styles/blogViewerStyles";
+import AppBackdrop from "../components/Alinea/AppBackdrop";
 
 
-const Sidebar = ({ navigate, logout }) => (
-  <div style={styles.sidebar}>
-    <div style={styles.sidebarLogo}>
-      <div style={styles.logoIcon}>🧠</div>
-      <span style={styles.logoText}>Alinea AI</span>
-    </div>
-    <nav style={styles.sidebarNav}>
-      {[
-        { icon: "📊", label: "Dashboard", path: "/dashboard" },
-        { icon: "📝", label: "My Blogs", path: "/blogs", active: true },
-        { icon: "🔗", label: "Connections", path: "/connections" },
-      ].map((item) => (
-        <div
-          key={item.label}
-          style={item.active ? styles.navItemActive : styles.navItem}
-          onClick={() => navigate(item.path)}
-        >
-          <span>{item.icon}</span>
-          <span>{item.label}</span>
+
+const getInitials = (name) => {
+  if (!name) return "?";
+  const words = name.trim().split(" ");
+  if (words.length === 1) return words[0][0].toUpperCase();
+  return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+}
+
+const Sidebar = ({ navigate, logout, user }) => {
+
+  console.log("user from context:", user);
+
+  const initials = getInitials(user || "");
+
+  return (
+    <div className="alinea-sidebar" style={styles.sidebar}>
+      <div className="alinea-sidebar-logo" style={styles.sidebarLogo}
+        onClick={() => navigate("/")}
+        role="button"
+        cursor="pointer"
+      >
+        <div className="alinea-logo-icon" style={styles.logoIcon}>🧠</div>
+        <span style={styles.logoText}>Alinea AI</span>
+      </div>
+     
+     <div className="alinea-user-section" style={styles.userSection}>
+        <div className="alinea-avatar" style={styles.avatar}>{initials}</div>
+        <div>
+          <div style={styles.userName}>
+            {user || "User"}
+          </div>
+          <div style={styles.userEmail}>
+            {user?.email || ""}
+          </div>
         </div>
-      ))}
-    </nav>
-    <div style={styles.sidebarLogout} onClick={logout}>
-      <span>↩</span>
-      <span>Logout</span>
+
+      </div>
+
+      <nav style={styles.sidebarNav}>
+        {[
+          { icon: "📊", label: "Dashboard", path: "/dashboard" },
+          { icon: "📝", label: "My Blogs", path: "/blogs", active: true },
+          { icon: "🔗", label: "Connections", path: "/connections" },
+        ].map((item) => (
+          <div
+            key={item.label}
+            className={item.active ? "alinea-nav-active" : "alinea-nav-item"}
+            style={item.active ? styles.navItemActive : styles.navItem}
+            onClick={() => navigate(item.path)}
+          >
+            <span>{item.icon}</span>
+            <span>{item.label}</span>
+          </div>
+        ))}
+      </nav>
+      <div className="alinea-logout" style={styles.sidebarLogout} onClick={logout}>
+        <span>↩</span>
+        <span>Logout</span>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const BlogViewer = () => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(null);
@@ -164,10 +199,11 @@ const BlogViewer = () => {
 
 
   return (
-    <div style={styles.page}>
-      <Sidebar navigate={navigate} logout={handleLogout} />
-      <main style={styles.main}>
-        <div style={styles.header}>
+    <div className="alinea-app-page" style={styles.page}>
+      <AppBackdrop />
+      <Sidebar navigate={navigate} logout={handleLogout} user={user}/>
+      <main className="alinea-workspace" style={styles.main}>
+        <div className="alinea-header" style={styles.header}>
           <div>
             <h1 style={styles.pageTitle}>My Blogs</h1>
             <p style={styles.pageSub}>{blogs.length} AI-generated posts</p>
@@ -237,12 +273,12 @@ const BlogViewer = () => {
         </div>
 
         {loading ? (
-          <div style={styles.emptyState}>
+          <div className="alinea-panel" style={styles.emptyState}>
             <div style={styles.emptyIcon}>⏳</div>
             <p>Loading your blogs...</p>
           </div>
         ) : blogs.length === 0 ? (
-          <div style={styles.emptyState}>
+          <div className="alinea-panel" style={styles.emptyState}>
             <div style={styles.emptyIcon}>📝</div>
             <h3 style={{ margin: "0 0 8px", fontWeight: 700 }}>No blogs yet</h3>
             <p style={{ color: "#6b7280", margin: "0 0 24px" }}>Generate your first AI blog post from a YouTube video</p>
@@ -251,7 +287,7 @@ const BlogViewer = () => {
         ) : (
           <div style={styles.blogList}>
             {getSortedBlogs().map((blog, idx) => (
-              <div key={blog._id || idx} style={styles.blogCard}>
+              <div className="alinea-panel" key={blog._id || idx} style={styles.blogCard}>
                 <div style={styles.blogCardHeader}>
                   <div style={styles.blogIndex}>#{idx + 1}</div>
                   <div style={styles.blogMeta}>

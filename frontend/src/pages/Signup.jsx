@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axiosClient from "../utils/axios-client";
 import styles from "../styles/loginStyles";
+import AppBackdrop from "../components/Alinea/AppBackdrop";
 
 const SignUp = () => {
   const [username, setUsername] = useState("");
@@ -16,10 +17,11 @@ const SignUp = () => {
   };
 
   return (
-    <div style={styles.page}>
-      <div style={styles.card}>
+    <div className="alinea-auth-page" style={styles.page}>
+      <AppBackdrop compact />
+      <div className="alinea-auth-card" style={styles.card}>
         <div style={styles.logoRow}>
-          <div style={styles.logoIcon}>🧠</div>
+          <div className="alinea-auth-logo" style={styles.logoIcon}>🧠</div>
           <span style={styles.logoText}>Alinea AI</span>
         </div>
         <h2 style={styles.title}>Create Account</h2>
@@ -60,7 +62,7 @@ const SignUp = () => {
           />
         </div>
 
-        <button style={styles.btn} onClick={handleSubmit}>Create Account</button>
+        <button className="alinea-auth-button" style={styles.btn} onClick={handleSubmit}>Create Account</button>
 
         {/* Divider */}
           <div style={styles.divider}>

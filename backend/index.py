@@ -306,6 +306,7 @@ def generate_blogs():
         video_url = str(data.get("video_url"))
         num_posts = int (data.get("num_posts",1)) #default 1
         length = str(data.get("length", '500-800 words'))
+        custom_prompt = data.get("custom_prompt")
 
 
         video_id = extract_video_id(video_url)
@@ -315,8 +316,8 @@ def generate_blogs():
             return jsonify({'error': "Invald Youtube Video URL"}), 400
         elif num_posts < 1 or num_posts > 5:
             return jsonify({"error": "The Number of Post should be  between 1 to 5 "}), 400 
-        elif length not in ["300-500 words", "500-800 words", "800-1000 words"]:
-            return jsonify({"error": "Length should be among the options availabe"}), 400
+        elif not length.strip():
+            return jsonify({"error": "Length cannot be empty"}), 400
         
         transcript_text = get_Youtube_transcript(video_url)
 
@@ -324,7 +325,7 @@ def generate_blogs():
         blogs_collection = get_blogs_collection()
 
         for i in range(num_posts):
-            blog = blog_generator(transcript_text, length)
+            blog = blog_generator(transcript_text, length, custom_prompt)
             
 
             blog_documemt = {

@@ -61,9 +61,6 @@ divider: {
     marginBottom: 24, transition: "border-color 0.2s",
   },
 
-  switchText: { textAlign: "center", color: "#6b7280", fontSize: 14, marginBottom: 12 },
-  link: { color: "#7c3aed", cursor: "pointer", fontWeight: 600 },
-  backLink: { textAlign: "center", color: "#4b5563", fontSize: 13, cursor: "pointer" },
 };
 
 export default styles;

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import AppBackdrop from "../components/Alinea/AppBackdrop";
 
 export default function AuthCallback(){
     const navigate = useNavigate();
@@ -33,7 +34,8 @@ export default function AuthCallback(){
     } , []);
 
     return(
-        <div>
+        <div className="alinea-callback">
+            <AppBackdrop compact />
             <p>Logging you in...</p>
         </div>
     )

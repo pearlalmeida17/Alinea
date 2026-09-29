@@ -1,1 +1,1 @@
-APP_NAME = "Alinea"
+export const APP_NAME = "Alinea";

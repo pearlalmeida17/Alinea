@@ -12,7 +12,7 @@ genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
 #creating a gemini model insatnce 
 model = genai.GenerativeModel("models/gemini-2.5-flash")
 
-def blog_generator(full_text : str, length : str)-> str:
+def blog_generator(full_text : str, length : str, custom_prompt: str = None)-> str:
     MAX_CHARS = 12000
     transcript_text = full_text.strip()[:MAX_CHARS]
 
@@ -24,6 +24,8 @@ def blog_generator(full_text : str, length : str)-> str:
     
     transcript_text = full_text
 
+    
+
     """
     generate blog post with specified length
 
@@ -31,16 +33,21 @@ def blog_generator(full_text : str, length : str)-> str:
         transcript_text: the video transcript
         length: ' short' (300-500 words), 'medium' (500-800 words), 'long' (800-1000 words)
     """
-   
-    length_guide = {
-        'short' : '300-500 words',
-        'medium': '500-800 words',
-        'long': '800-1000 words'
-    }
 
-    word_count =    length_guide.get(length, "500-800 words")
+    word_count = length if length else "500-800 words"
 
-    prompt = f"""
+    if custom_prompt:
+        prompt = f"""
+        {custom_prompt}
+ 
+        Target length: approximately {word_count}.
+ 
+        Transcript:
+        {transcript_text}
+        """
+            
+    else:
+        prompt = f"""
     You are a professional technical content writer.
 
     Write a high-quality, SEO-optimised blog post in Markdown.

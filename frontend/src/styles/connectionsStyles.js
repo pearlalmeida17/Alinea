@@ -81,6 +81,22 @@ const styles = {
   // ── How to get key link ──
   helpText: { fontSize: 12, color: "#4b5563", marginTop: 8 },
   helpLink: { color: "#7c3aed", cursor: "pointer", textDecoration: "underline" },
+  userSection: {
+    display: "flex", alignItems: "center", gap: 12,
+    padding: "12px 8px", marginBottom: 24,
+    borderBottom: "1px solid rgba(255,255,255,0.07)",
+    paddingBottom: 20,
+  },
+
+  avatar: {
+    width: 38, height: 38, borderRadius: "50%",
+    background: "linear-gradient(135deg, #7c3aed, #6d28d9)",
+    display: "flex", alignItems: "center", justifyContent: "center",
+    fontSize: 13, fontWeight: 700, color: "#fff", flexShrink: 0,
+  },
+  userName: { fontSize: 13, fontWeight: 600, color: "#fff", marginBottom: 2 },
+  userEmail: { fontSize: 11, color: "#6b7280", },
 };
+
 
 export default styles;
